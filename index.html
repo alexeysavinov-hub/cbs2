@@ -58,6 +58,11 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 .art-wrap{position:relative;z-index:2;max-width:1280px;margin:-216px auto 0;padding:0 40px}
 .hero-art{position:relative;height:clamp(340px,47vw,600px);border-radius:32px;overflow:hidden;background:var(--ink);box-shadow:0 32px 64px rgba(22,22,30,.25)}
 .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video.art{opacity:0;transition:opacity 1.4s ease}
+video.art.on{opacity:1}
+/* feature-loop.mp4 holds the art slightly squeezed inside a padded 16:9 frame; this box maps it back onto the still pixel for pixel (holds while the banner is wider than 2.05:1, i.e. from 768px up) */
+.feature video.art{inset:50% auto auto .2468%;width:101.2504%;height:auto;aspect-ratio:1.743146;margin-top:-28.1298%;object-fit:fill}
+@media (max-width:767px){video.art{display:none}}
 .hero-art .fade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(22,22,30,.88) 0%,rgba(22,22,30,.35) 22%,rgba(22,22,30,0) 42%)}
 .status{position:absolute;right:28px;top:28px;z-index:2;background:var(--coral);color:var(--ink);font-weight:700;font-size:14px;border-radius:999px;padding:10px 16px}
 .strip{position:absolute;left:36px;right:36px;bottom:32px;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:20px;color:var(--cream)}
@@ -95,8 +100,10 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 .rows div:last-child{border-bottom:0}
 .rows span{color:rgba(255,247,236,.7)}.rows b{font-weight:600;text-align:right}
 .next{display:grid;grid-template-columns:400px 1fr;gap:48px;align-items:center;margin-top:24px;background:var(--cobalt);color:var(--cream);border-radius:32px;padding:24px;overflow:hidden}
-.next .poster{aspect-ratio:3/4;border-radius:22px;overflow:hidden;border:5px solid var(--cream);background:#1B2A6B}
+.next .poster{position:relative;aspect-ratio:3/4;border-radius:22px;overflow:hidden;border:5px solid var(--cream);background:#1B2A6B}
 .next .poster img{width:100%;height:100%;object-fit:cover}
+/* merge-loop.mp4 holds the poster at about 95% inside a padded 3:4 frame; this box maps it back onto the still pixel for pixel (the poster is 3:4 from 721px up) */
+.next .poster video.art{inset:-1.8288% auto auto -1.1187%;width:105.2934%;height:106.0595%;object-fit:fill}
 .next .kicker{display:inline-block;background:var(--coral);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;margin-bottom:20px}
 .next h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(36px,4vw,56px);letter-spacing:-.04em;line-height:.95;margin-bottom:6px}
 .next .sub{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;letter-spacing:-.02em;color:var(--yellow);margin-bottom:18px}
@@ -206,6 +213,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 <div class="art-wrap">
 <div class="hero-art">
 <img class="art" src="assets/feature-04.jpg" width="1124" height="549" alt="Crown Dawn key art" fetchpriority="high">
+<video class="art" data-src="assets/hero-loop.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
 <div class="fade"></div>
 <span class="status">In development</span>
 <div class="strip">
@@ -222,6 +230,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 </div>
 <div class="feature">
 <img class="art" src="assets/feature-02.jpg" width="1124" height="549" alt="Crown Dawn feature art" loading="lazy" decoding="async">
+<video class="art" data-src="assets/feature-loop.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video>
 <div class="fade"></div>
 <div class="logo"><picture><source srcset="assets/crown-dawn-logo.webp" type="image/webp"><img src="assets/crown-dawn-logo-800.png" width="800" height="443" alt="Crown Dawn" loading="lazy" decoding="async"></picture><div class="slogan">All for the crown!</div></div>
 <div class="store"><span class="pill soon" data-play>Coming soon to Google Play</span></div>
@@ -252,7 +261,7 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 </div></div>
 </div>
 <div class="next">
-<div class="poster"><img src="assets/merge-arena-800.jpg" width="800" height="1131" alt="Merge Arena key art" loading="lazy" decoding="async"></div>
+<div class="poster"><img src="assets/merge-arena-800.jpg" width="800" height="1131" alt="Merge Arena key art" loading="lazy" decoding="async"><video class="art" data-src="assets/merge-loop.mp4" muted loop playsinline preload="auto" aria-hidden="true"></video></div>
 <div>
 <span class="kicker">Coming next</span>
 <h3>Merge Arena</h3>
@@ -304,6 +313,34 @@ h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
 <small>© 2026 Cybersystems VAD LTD</small>
 </div>
 </footer>
+<script>
+(function(){
+  // Key-art loops: the still paints first, then the animated loop fades in over it
+  // (hero: assets/hero-loop.mp4 and Crown Dawn banner: assets/feature-loop.mp4, ~10 MB each; Merge Arena poster: assets/merge-loop.mp4, ~5 MB).
+  // Decided on window load so layout is settled; skipped for reduced motion, data saver and screens under 768px.
+  // A loop is fetched only once its block comes near the viewport, and pauses while it is off screen.
+  var vids=[].slice.call(document.querySelectorAll('video.art[data-src]'));
+  if(!vids.length)return;
+  function go(){
+    var c=navigator.connection;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches||!matchMedia('(min-width: 768px)').matches||(c&&c.saveData)){vids.forEach(function(v){v.remove()});return}
+    vids.forEach(function(v){
+      var box=v.parentNode,dead=false;
+      function load(){if(!dead&&!v.getAttribute('src'))v.src=v.getAttribute('data-src')}
+      function play(){if(dead)return;load();var p=v.play();if(p&&p.catch)p.catch(function(){})}
+      function near(m){var r=box.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;return r.bottom>-m&&r.top<vh+m}
+      v.addEventListener('playing',function(){v.classList.add('on')},{once:true});
+      v.addEventListener('error',function(){dead=true;v.remove()});
+      if(near(0))play();else if(near(400))load();
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(en){if(en[0].isIntersecting)load()},{rootMargin:'400px 0px'}).observe(box);
+        new IntersectionObserver(function(en){if(en[0].isIntersecting)play();else v.pause()},{threshold:.05}).observe(box);
+      }else load();
+    });
+  }
+  if(document.readyState==='complete')go();else addEventListener('load',go);
+})();
+</script>
 <script>
 (function(){
   // When PLAY_STORE_URL is set, every [data-play] slot becomes the official Google Play badge (assets/google-play-badge.png).

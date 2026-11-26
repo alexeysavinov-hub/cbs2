@@ -7,6 +7,7 @@
 - `index.html` — сайт (жёлтая версия Color Block)
 - `privacy.html`, `terms.html` — Privacy Policy и Terms of Use (ссылки в футере)
 - `assets/` — арты Crown Dawn и Merge Arena, скриншоты, иконки и фавиконки, фото офиса, логотип (`logo-mark.svg` — знак, `logo-lockup.svg` — знак с надписью, `favicon.svg` / `favicon-32.png` / `apple-touch-icon.png`, `og.png` — превью для соцсетей)
+- `assets/hero-loop.mp4`, `assets/feature-loop.mp4`, `assets/merge-loop.mp4` — анимированные версии артов (hero, баннер Crown Dawn и постер Merge Arena). Включаются на экранах от 768px; на телефонах, при экономии трафика и «уменьшении движения» остаётся статичная картинка
 - `.nojekyll` — отключает обработку Jekyll на GitHub Pages
 
 Разделы: Our Games · About Us · Contact.
